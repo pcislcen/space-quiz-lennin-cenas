@@ -294,6 +294,7 @@
     .result-emoji { margin: 0; font-size: 4.5rem; animation: float 2.5s ease-in-out infinite; }
     .result h2 { margin: 8px 0; font-size: 1.8rem; }
     .result-score { margin: 14px 0; color: #f5d477; font-size: 1.25rem; font-weight: 800; }
+    .result-record { margin: -6px 0 14px; color: #c9b8ff; font-size: 1rem; font-weight: 700; }
     .result-copy { margin: 0 auto; max-width: 34ch; color: var(--muted); line-height: 1.6; }
 
     .sr-only {
@@ -401,6 +402,7 @@
       <p class="result-emoji" id="result-emoji" aria-hidden="true"></p>
       <h2 id="result-title"></h2>
       <p class="result-score" id="result-score"></p>
+      <p class="result-record" id="result-record"></p>
       <p class="result-copy" id="result-copy"></p>
       <button class="restart" id="restart" type="button">Volver a intentarlo <span aria-hidden="true">↻</span></button>
     </section>
@@ -486,8 +488,33 @@
     const nextButton = document.getElementById("next");
     const quizPanel = document.getElementById("quiz-panel");
     const resultPanel = document.getElementById("result");
+    const personalBestKey = "spaceQuizPersonalBest";
     let currentQuestion = 0;
     let score = 0;
+
+    function loadPersonalBest() {
+      try {
+        const storedValue = window.localStorage.getItem(personalBestKey);
+        if (storedValue === null) return 0;
+
+        const parsedValue = Number(storedValue);
+        return Number.isInteger(parsedValue) && parsedValue >= 0 && parsedValue <= questions.length
+          ? parsedValue
+          : 0;
+      } catch {
+        return 0;
+      }
+    }
+
+    let personalBest = loadPersonalBest();
+
+    function savePersonalBest() {
+      try {
+        window.localStorage.setItem(personalBestKey, String(personalBest));
+      } catch {
+        // El cuestionario sigue disponible aunque el navegador bloquee el almacenamiento.
+      }
+    }
 
     function renderQuestion() {
       const item = questions[currentQuestion];
@@ -547,6 +574,10 @@
     function showResults() {
       quizPanel.hidden = true;
       resultPanel.hidden = false;
+      if (score > personalBest) {
+        personalBest = score;
+        savePersonalBest();
+      }
       const reaction = score >= 9
         ? ["🚀", "¡Comandante estelar!", "¡Dominas la exploración espacial! Tu conocimiento está en otra órbita."]
         : score >= 6
@@ -558,6 +589,7 @@
       document.getElementById("result-emoji").textContent = reaction[0];
       document.getElementById("result-title").textContent = reaction[1];
       document.getElementById("result-score").textContent = `${score} de ${questions.length} respuestas correctas`;
+      document.getElementById("result-record").textContent = `★ Récord personal: ${personalBest} de ${questions.length}`;
       document.getElementById("result-copy").textContent = reaction[2];
       document.getElementById("restart").focus();
     }
