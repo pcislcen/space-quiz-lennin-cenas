@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d22">
+  <title>Rumbo a las estrellas — Cuestionario espacial</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #090d22;
+      color: #f5f4ff;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      --muted: #a6a8c6;
+      --purple: #a78bfa;
+      --panel: rgba(20, 25, 55, .88);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 48px 20px;
+      display: grid;
+      place-items: center;
+      overflow-x: hidden;
+      background:
+        radial-gradient(ellipse at 18% 18%, rgba(86, 62, 177, .24), transparent 38%),
+        radial-gradient(ellipse at 85% 78%, rgba(29, 122, 173, .16), transparent 35%),
+        #090d22;
+    }
+
+    body::before, body::after {
+      content: "";
+      position: fixed;
+      width: 2px;
+      height: 2px;
+      border-radius: 50%;
+      background: #fff;
+      opacity: .32;
+      box-shadow: 48px 76px #b8c5ff, 133px -23px #fff, 221px 117px #8ce6ff,
+        314px 31px #fff, 421px 153px #d5c9ff, 551px -17px #fff,
+        679px 89px #8ce6ff, 789px 188px #fff, 913px 46px #c5b6ff,
+        1048px 136px #fff, 1177px -11px #8ce6ff, 1288px 98px #fff,
+        138px 218px #fff, 365px 247px #a5b4fc, 602px 213px #fff,
+        834px 258px #8ce6ff, 1094px 238px #fff, 127px 376px #8ce6ff,
+        480px 353px #fff, 748px 389px #c5b6ff, 1019px 344px #fff;
+      pointer-events: none;
+    }
+
+    body::before { top: 8%; left: 5%; }
+    body::after { top: 61%; left: 9%; transform: scale(.7); animation-delay: -2s; }
+
+    @media (prefers-reduced-motion: no-preference) {
+      body::before, body::after { animation: twinkle 6s ease-in-out infinite alternate; }
+    }
+
+    .quiz {
+      position: relative;
+      width: min(100%, 520px);
+      padding: 32px;
+      border: 1px solid rgba(167, 139, 250, .22);
+      border-radius: 26px;
+      background: var(--panel);
+      box-shadow: 0 24px 90px rgba(0, 0, 0, .38), 0 0 60px rgba(124, 92, 230, .09);
+      backdrop-filter: blur(14px);
+      animation: appear .6s cubic-bezier(.2, .8, .2, 1) both;
+    }
+
+    .header {
+      position: relative;
+      margin: -32px -32px 28px;
+      padding: 21px 24px 23px;
+      overflow: hidden;
+      border: 1px solid rgba(125, 211, 252, .18);
+      border-bottom-color: rgba(167, 139, 250, .25);
+      border-radius: 25px 25px 0 0;
+      background:
+        linear-gradient(115deg, rgba(47, 54, 105, .72), rgba(17, 26, 57, .9) 54%, rgba(22, 38, 67, .82)),
+        var(--panel);
+      text-align: center;
+    }
+
+    .header::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(rgba(167, 139, 250, .045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(167, 139, 250, .045) 1px, transparent 1px);
+      background-size: 24px 24px;
+      mask-image: linear-gradient(to bottom, black, transparent 85%);
+      pointer-events: none;
+    }
+
+    .mission-meta, .mission-heading, .telemetry { position: relative; }
+
+    .mission-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(181, 185, 225, .14);
+      color: #aeb8dc;
+      font-size: .64rem;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .mission-code { display: inline-flex; align-items: center; gap: 7px; }
+    .mission-code::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border: 1px solid #8ce6ff;
+      transform: rotate(45deg);
+    }
+
+    .system-status { display: inline-flex; align-items: center; gap: 7px; color: #9af0b7; }
+    .system-status::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 10px rgba(74, 222, 128, .75);
+    }
+
+    .mission-heading { padding: 17px 0 15px; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: #bfb0f8;
+      font-size: .66rem;
+      font-weight: 800;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    h1 { margin: 10px 0 6px; font-size: clamp(1.7rem, 6vw, 2.25rem); letter-spacing: -.045em; }
+    .subtitle { margin: 0; color: #b0b6d2; font-size: .88rem; }
+
+    .telemetry {
+      display: flex;
+      justify-content: center;
+      gap: 26px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(181, 185, 225, .14);
+    }
+
+    .telemetry-item { display: grid; gap: 4px; text-align: left; }
+    .telemetry-label {
+      color: #919bbd;
+      font-size: .56rem;
+      font-weight: 800;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+
+    .telemetry-value { color: #e4e6f8; font-size: .7rem; font-weight: 750; letter-spacing: .04em; }
+
+    .stats {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 11px;
+      color: var(--muted);
+      font-size: .85rem;
+      font-weight: 600;
+    }
+
+    .score { color: #f5d477; }
+    .progress-track {
+      height: 9px;
+      overflow: hidden;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, .09);
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #8b5cf6, #53d8e8);
+      box-shadow: 0 0 16px rgba(83, 216, 232, .45);
+      transition: width .45s cubic-bezier(.2, .8, .2, 1);
+    }
+
+    .question-wrap { margin-top: 30px; }
+    .question-number {
+      margin: 0 0 10px;
+      color: #b9a4ff;
+      font-size: .78rem;
+      font-weight: 800;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    h2 { margin: 0 0 22px; font-size: 1.25rem; line-height: 1.45; }
+    .answers { display: grid; gap: 11px; }
+
+    .answer {
+      width: 100%;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border: 1px solid rgba(181, 185, 225, .16);
+      border-radius: 14px;
+      color: #e9e9fa;
+      background: rgba(255, 255, 255, .035);
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color .2s, background .2s, transform .2s, box-shadow .2s;
+    }
+
+    .answer:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: rgba(167, 139, 250, .7);
+      background: rgba(167, 139, 250, .1);
+    }
+
+    .answer:focus-visible, .next:focus-visible, .restart:focus-visible {
+      outline: 3px solid #53d8e8;
+      outline-offset: 3px;
+    }
+
+    .letter {
+      width: 27px;
+      height: 27px;
+      flex: 0 0 27px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      color: #c9b8ff;
+      background: rgba(167, 139, 250, .13);
+      font-size: .78rem;
+      font-weight: 800;
+    }
+
+    .answer:disabled { cursor: default; }
+    .answer.correct {
+      border-color: rgba(74, 222, 128, .82);
+      color: #dcffe9;
+      background: rgba(34, 197, 94, .16);
+      animation: pop .42s ease both;
+    }
+
+    .answer.correct .letter { color: #082415; background: #4ade80; }
+    .answer.incorrect {
+      border-color: rgba(251, 113, 133, .85);
+      color: #ffe4e8;
+      background: rgba(244, 63, 94, .15);
+      animation: shake .42s ease both;
+    }
+
+    .answer.incorrect .letter { color: #310b14; background: #fb7185; }
+    .feedback {
+      min-height: 27px;
+      margin: 16px 0 0;
+      color: var(--muted);
+      font-size: .9rem;
+      line-height: 1.5;
+    }
+
+    .feedback.good { color: #86efac; animation: appear .3s ease both; }
+    .feedback.bad { color: #fda4af; animation: appear .3s ease both; }
+    .next, .restart {
+      width: 100%;
+      min-height: 48px;
+      margin-top: 14px;
+      border: 0;
+      border-radius: 13px;
+      color: #100e24;
+      background: linear-gradient(100deg, #c4b5fd, #7dd3fc);
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform .2s, filter .2s;
+    }
+
+    .next:hover, .restart:hover { transform: translateY(-2px); filter: brightness(1.08); }
+    .next[hidden], [hidden] { display: none !important; }
+    .result { padding: 18px 0 4px; text-align: center; animation: appear .5s ease both; }
+    .result-emoji { margin: 0; font-size: 4.5rem; animation: float 2.5s ease-in-out infinite; }
+    .result h2 { margin: 8px 0; font-size: 1.8rem; }
+    .result-score { margin: 14px 0; color: #f5d477; font-size: 1.25rem; font-weight: 800; }
+    .result-copy { margin: 0 auto; max-width: 34ch; color: var(--muted); line-height: 1.6; }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @keyframes appear { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes pop { 0% { transform: scale(.97); } 55% { transform: scale(1.025); } 100% { transform: scale(1); } }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    @keyframes twinkle { from { opacity: .35; } to { opacity: .9; } }
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+    @media (max-width: 480px) {
+      body { padding: 22px 14px; }
+      .quiz { padding: 24px 20px; border-radius: 21px; }
+      .header { margin: -24px -20px 24px; padding: 18px 17px 20px; border-radius: 20px 20px 0 0; }
+      .mission-meta { font-size: .57rem; letter-spacing: .08em; }
+      .telemetry { gap: 16px; }
+      .telemetry-value { font-size: .64rem; }
+      h2 { font-size: 1.13rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      body::before, body::after {
+        animation: none !important;
+        opacity: .32;
+      }
+
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="quiz" aria-labelledby="title">
+    <header class="header">
+      <div class="mission-meta" role="group" aria-label="Estado de misión">
+        <span class="mission-code">Control espacial · MQ-10</span>
+        <span class="system-status">Sistemas en línea</span>
+      </div>
+      <div class="mission-heading">
+        <span class="badge"><span aria-hidden="true">✦</span> Misión de conocimiento</span>
+        <h1 id="title">Rumbo a las estrellas</h1>
+        <p class="subtitle">¿Cuánto sabes sobre la exploración espacial?</p>
+      </div>
+      <div class="telemetry" role="group" aria-label="Datos de la misión">
+        <div class="telemetry-item">
+          <span class="telemetry-label">Misión</span>
+          <span class="telemetry-value">EXPLORACIÓN</span>
+        </div>
+        <div class="telemetry-item">
+          <span class="telemetry-label">Destino</span>
+          <span class="telemetry-value">ÓRBITA ESTELAR</span>
+        </div>
+        <div class="telemetry-item">
+          <span class="telemetry-label">Preguntas</span>
+          <span class="telemetry-value">10 · LISTAS</span>
+        </div>
+      </div>
+    </header>
+
+    <section id="quiz-panel" aria-label="Cuestionario">
+      <div class="stats">
+        <span id="question-count">Pregunta 1 de 10</span>
+        <span class="score" id="score">★ 0 puntos</span>
+      </div>
+      <div
+        class="progress-track"
+        id="progress-track"
+        role="progressbar"
+        aria-label="Progreso del cuestionario"
+        aria-valuemin="0"
+        aria-valuemax="10"
+        aria-valuenow="0"
+      >
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+
+      <div class="question-wrap" aria-live="polite">
+        <p class="question-number" id="question-number">Despegue · Pregunta 1</p>
+        <h2 id="question" tabindex="-1"></h2>
+        <div class="answers" id="answers"></div>
+        <p class="feedback" id="feedback" aria-live="assertive"></p>
+        <button class="next" id="next" type="button" hidden>Siguiente pregunta <span aria-hidden="true">→</span></button>
+      </div>
+    </section>
+
+    <section class="result" id="result" aria-live="polite" hidden>
+      <p class="result-emoji" id="result-emoji" aria-hidden="true"></p>
+      <h2 id="result-title"></h2>
+      <p class="result-score" id="result-score"></p>
+      <p class="result-copy" id="result-copy"></p>
+      <button class="restart" id="restart" type="button">Volver a intentarlo <span aria-hidden="true">↻</span></button>
+    </section>
+  </main>
+
+  <script>
+    const questions = [
+      {
+        question: "¿En qué año llegó el ser humano por primera vez a la Luna?",
+        answers: ["1959", "1969", "1979", "1989"],
+        correct: 1,
+        fact: "Apolo 11 alunizó el 20 de julio de 1969. ¡Un pequeño paso para un hombre!"
+      },
+      {
+        question: "¿Cómo se llamó el primer satélite artificial de la Tierra?",
+        answers: ["Explorer 1", "Vostok 1", "Sputnik 1", "Luna 1"],
+        correct: 2,
+        fact: "La Unión Soviética lanzó el Sputnik 1 en 1957; su señal de radio marcó el inicio de la era espacial."
+      },
+      {
+        question: "¿Qué planeta explora el rover Perseverance?",
+        answers: ["Venus", "Marte", "Júpiter", "Mercurio"],
+        correct: 1,
+        fact: "Perseverance aterrizó en Marte en 2021 para buscar indicios de vida microbiana antigua."
+      },
+      {
+        question: "¿Cuál fue el primer ser humano en viajar al espacio?",
+        answers: ["Neil Armstrong", "Valentina Tereshkova", "Buzz Aldrin", "Yuri Gagarin"],
+        correct: 3,
+        fact: "Yuri Gagarin orbitó la Tierra en Vostok 1 el 12 de abril de 1961."
+      },
+      {
+        question: "¿Qué telescopio espacial lleva el nombre de un astrónomo?",
+        answers: ["Hubble", "Voyager", "Pioneer", "Curiosity"],
+        correct: 0,
+        fact: "El telescopio espacial Hubble, lanzado en 1990, lleva el apellido del astrónomo Edwin Hubble."
+      },
+      {
+        question: "¿Qué misión llevó a los primeros astronautas a la Luna?",
+        answers: ["Apolo 8", "Apolo 11", "Géminis 7", "Artemis I"],
+        correct: 1,
+        fact: "La misión Apolo 11 llevó a Neil Armstrong y Buzz Aldrin a la superficie lunar en 1969."
+      },
+      {
+        question: "¿Cómo se llama la estación espacial que orbita la Tierra desde 1998?",
+        answers: ["Mir II", "Skylab", "Estación Espacial Internacional", "Tiangong 1"],
+        correct: 2,
+        fact: "La Estación Espacial Internacional es un laboratorio orbital habitado continuamente desde noviembre de 2000."
+      },
+      {
+        question: "¿Cuál es el destino de la misión OSIRIS-REx?",
+        answers: ["El cometa Halley", "El asteroide Bennu", "La luna Europa", "El planeta Saturno"],
+        correct: 1,
+        fact: "OSIRIS-REx recogió muestras del asteroide Bennu y las trajo a la Tierra en 2023."
+      },
+      {
+        question: "¿Qué significan las siglas NASA?",
+        answers: [
+          "Agencia Nacional de Satélites y Astronomía",
+          "Administración Nacional de Aeronáutica y el Espacio",
+          "Asociación Norteamericana de Sistemas Aeroespaciales",
+          "Navegación Aérea y Servicios Astronómicos"
+        ],
+        correct: 1,
+        fact: "NASA significa National Aeronautics and Space Administration, la agencia espacial de Estados Unidos."
+      },
+      {
+        question: "¿Qué sonda fue la primera en visitar Plutón de cerca?",
+        answers: ["Voyager 2", "Pioneer 10", "New Horizons", "Cassini"],
+        correct: 2,
+        fact: "New Horizons sobrevoló Plutón en 2015 y reveló montañas de hielo y una superficie sorprendentemente activa."
+      }
+    ];
+
+    const questionCount = document.getElementById("question-count");
+    const scoreDisplay = document.getElementById("score");
+    const progressTrack = document.getElementById("progress-track");
+    const progressFill = document.getElementById("progress-fill");
+    const questionNumber = document.getElementById("question-number");
+    const questionText = document.getElementById("question");
+    const answersElement = document.getElementById("answers");
+    const feedback = document.getElementById("feedback");
+    const nextButton = document.getElementById("next");
+    const quizPanel = document.getElementById("quiz-panel");
+    const resultPanel = document.getElementById("result");
+    let currentQuestion = 0;
+    let score = 0;
+
+    function renderQuestion() {
+      const item = questions[currentQuestion];
+      questionCount.textContent = `Pregunta ${currentQuestion + 1} de ${questions.length}`;
+      questionNumber.textContent = `${currentQuestion < 3 ? "Despegue" : "En órbita"} · Pregunta ${currentQuestion + 1}`;
+      questionText.textContent = item.question;
+      answersElement.replaceChildren();
+      feedback.textContent = "";
+      feedback.className = "feedback";
+      nextButton.hidden = true;
+
+      item.answers.forEach((answer, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "answer";
+        button.dataset.index = String(index);
+        const letter = document.createElement("span");
+        letter.className = "letter";
+        letter.setAttribute("aria-hidden", "true");
+        letter.textContent = String.fromCharCode(65 + index);
+        const label = document.createElement("span");
+        label.textContent = answer;
+        button.append(letter, label);
+        button.addEventListener("click", () => selectAnswer(index));
+        answersElement.append(button);
+      });
+    }
+
+    function selectAnswer(selectedIndex) {
+      const item = questions[currentQuestion];
+      const correct = selectedIndex === item.correct;
+      const buttons = answersElement.querySelectorAll(".answer");
+      buttons.forEach((button, index) => {
+        button.disabled = true;
+        if (index === item.correct) button.classList.add("correct");
+      });
+
+      if (correct) {
+        score += 1;
+        scoreDisplay.textContent = `★ ${score} ${score === 1 ? "punto" : "puntos"}`;
+        feedback.textContent = `¡Correcto! ${item.fact}`;
+        feedback.classList.add("good");
+      } else {
+        buttons[selectedIndex].classList.add("incorrect");
+        feedback.textContent = `¡Casi! ${item.fact}`;
+        feedback.classList.add("bad");
+      }
+
+      const completed = currentQuestion + 1;
+      progressTrack.setAttribute("aria-valuenow", String(completed));
+      progressFill.style.width = `${completed / questions.length * 100}%`;
+      nextButton.textContent = completed === questions.length ? "Ver mis resultados →" : "Siguiente pregunta →";
+      nextButton.hidden = false;
+      nextButton.focus();
+    }
+
+    function showResults() {
+      quizPanel.hidden = true;
+      resultPanel.hidden = false;
+      const reaction = score >= 9
+        ? ["🚀", "¡Comandante estelar!", "¡Dominas la exploración espacial! Tu conocimiento está en otra órbita."]
+        : score >= 6
+          ? ["🌟", "¡Gran explorador!", "Tienes una base espacial fantástica. ¡Sigue descubriendo el universo!"]
+          : score >= 3
+            ? ["🪐", "¡Buen viaje!", "Cada misión enseña algo nuevo. ¡Ya estás en camino hacia las estrellas!"]
+            : ["🌙", "¡Aún hay galaxias por descubrir!", "La curiosidad es el mejor combustible. ¡Prueba otra vez y despega!"];
+
+      document.getElementById("result-emoji").textContent = reaction[0];
+      document.getElementById("result-title").textContent = reaction[1];
+      document.getElementById("result-score").textContent = `${score} de ${questions.length} respuestas correctas`;
+      document.getElementById("result-copy").textContent = reaction[2];
+      document.getElementById("restart").focus();
+    }
+
+    nextButton.addEventListener("click", () => {
+      currentQuestion += 1;
+      if (currentQuestion === questions.length) {
+        showResults();
+        return;
+      }
+      renderQuestion();
+      questionText.focus?.();
+    });
+
+    document.getElementById("restart").addEventListener("click", () => {
+      currentQuestion = 0;
+      score = 0;
+      scoreDisplay.textContent = "★ 0 puntos";
+      progressTrack.setAttribute("aria-valuenow", "0");
+      progressFill.style.width = "0%";
+      resultPanel.hidden = true;
+      quizPanel.hidden = false;
+      renderQuestion();
+      answersElement.querySelector("button")?.focus();
+    });
+
+    renderQuestion();
+  </script>
+</body>
+</html>
